@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPT-ENGINE v1.0 — Decision Automator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080a0e;
+  --s1: #0c0f14;
+  --s2: #111520;
+  --s3: #161b28;
+  --b1: #1c2333;
+  --b2: #243040;
+  --g: #00e5a0;
+  --g2: #00b87a;
+  --gd: #00e5a015;
+  --r: #ff3d5a;
+  --rd: #ff3d5a15;
+  --a: #ffcc00;
+  --ad: #ffcc0015;
+  --bl: #3d8bff;
+  --bld: #3d8bff15;
+  --t: #d0dcea;
+  --tm: #7a90a8;
+  --td: #3a4a5c;
+  --w: #f0f6ff;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--t);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--b1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--b1) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 0 24px 60px; }
+
+/* ── HEADER ── */
+.hdr {
+  padding: 28px 0 20px;
+  border-bottom: 1px solid var(--b2);
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.hdr-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--w);
+  letter-spacing: -0.03em;
+}
+
+.hdr-title span { color: var(--g); }
+
+.hdr-sub {
+  font-size: 10px;
+  color: var(--tm);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.hdr-badge {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--g);
+  color: var(--g);
+  border-radius: 2px;
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--b1);
+}
+
+.panel-num {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--g);
+  background: var(--gd);
+  border: 1px solid #00e5a030;
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--w);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.panel-body { padding: 20px 18px; }
+
+/* ── INPUTS ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.field label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tm);
+  margin-bottom: 6px;
+}
+
+.field input, .field select {
+  width: 100%;
+  background: var(--s3);
+  border: 1px solid var(--b2);
+  color: var(--w);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field input:focus, .field select:focus { border-color: var(--g); }
+.field input::placeholder { color: var(--td); }
+.field select option { background: var(--s3); }
+
+/* Signal buttons */
+.signal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+.sig-btn {
+  padding: 10px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--b2);
+  background: var(--s3);
+  color: var(--tm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.sig-btn:hover { border-color: var(--tm); color: var(--w); }
+.sig-btn.active-bull { background: var(--gd); border-color: var(--g); color: var(--g); }
+.sig-btn.active-bear { background: var(--rd); border-color: var(--r); color: var(--r); }
+.sig-btn.active-neutral { background: var(--ad); border-color: var(--a); color: var(--a); }
+.sig-btn.active-trans { background: var(--bld); border-color: var(--bl); color: var(--bl); }
+
+/* ── RUN BUTTON ── */
+.run-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--g);
+  color: #000;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.run-btn:hover { background: var(--g2); transform: translateY(-1px); }
+.run-btn:active { transform: translateY(0); }
+.run-btn:disabled { background: var(--td); color: var(--tm); cursor: not-allowed; transform: none; }
+
+/* ── PROGRESS ── */
+.progress-wrap {
+  display: none;
+  margin-top: 20px;
+}
+
+.progress-wrap.visible { display: block; }
+
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  font-size: 11.5px;
+  transition: all 0.3s;
+}
+
+.progress-step.active { border-color: var(--g); background: var(--gd); }
+.progress-step.done { border-color: var(--b2); opacity: 0.6; }
+.progress-step.error { border-color: var(--r); background: var(--rd); }
+
+.step-icon { font-size: 14px; flex-shrink: 0; }
+.step-text { flex: 1; color: var(--t); }
+.step-status { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.step-status.pending { color: var(--td); }
+.step-status.running { color: var(--a); }
+.step-status.done { color: var(--g); }
+.step-status.error { color: var(--r); }
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 12px; height: 12px;
+  border: 2px solid var(--b2);
+  border-top-color: var(--g);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── RESULT PANEL ── */
+.result-wrap {
+  display: none;
+  margin-top: 20px;
+}
+
+.result-wrap.visible { display: block; }
+
+/* Verdict banner */
+.verdict {
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.verdict-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.verdict-header.go { background: linear-gradient(135deg, #003d28, #004d33); border: 1px solid var(--g); }
+.verdict-header.no-go { background: linear-gradient(135deg, #3d0015, #4d001c); border: 1px solid var(--r); }
+.verdict-header.wait { background: linear-gradient(135deg, #2a2000, #332800); border: 1px solid var(--a); }
+
+.verdict-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.verdict-text {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.verdict-text.go { color: var(--g); }
+.verdict-text.no-go { color: var(--r); }
+.verdict-text.wait { color: var(--a); }
+
+.verdict-emoji { font-size: 40px; }
+
+/* Result sections */
+.result-section {
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.result-section-head {
+  padding: 10px 16px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--b1);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-section-body {
+  padding: 16px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--t);
+}
+
+.result-section-body strong { color: var(--w); }
+.result-section-body .hl-green { color: var(--g); font-weight: 600; }
+.result-section-body .hl-red { color: var(--r); font-weight: 600; }
+.result-section-body .hl-amber { color: var(--a); font-weight: 600; }
+.result-section-body .hl-blue { color: var(--bl); font-weight: 600; }
+
+/* Trade card */
+.trade-card {
+  background: var(--s3);
+  border: 1px solid var(--b2);
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background-color: var(--b1);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.tc-cell {
+  background: var(--s1);
+  padding: 12px 14px;
+}
+
+.tc-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tm);
+  margin-bottom: 4px;
+}
+
+.tc-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--w);
+}
+
+.tc-val.g { color: var(--g); }
+.tc-val.r { color: var(--r); }
+.tc-val.a { color: var(--a); }
+
+/* Raw response */
+#raw-text {
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--t);
+}
+
+/* Tag */
+.tag {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.tg { background: var(--gd); color: var(--g); border: 1px solid #00e5a030; }
+.tr { background: var(--rd); color: var(--r); border: 1px solid #ff3d5a30; }
+.ta { background: var(--ad); color: var(--a); border: 1px solid #ffcc0030; }
+.tb { background: var(--bld); color: var(--bl); border: 1px solid #3d8bff30; }
+
+/* Trade params panel didáctico */
+.tp-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 2px solid var(--g);
+  background: var(--s2);
+  flex-wrap: wrap;
+}
+.tp-type {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.tp-strategy {
+  font-size: 13px;
+  color: var(--w);
+  font-weight: 600;
+}
+.tp-contracts {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bl);
+  background: var(--bld);
+  border: 1px solid #3d8bff30;
+  padding: 3px 10px;
+  border-radius: 2px;
+}
+.tp-sep {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--td);
+  padding: 10px 16px 6px;
+  background: var(--s2);
+  border-top: 1px solid var(--b1);
+  border-bottom: 1px solid var(--b1);
+  margin-top: 4px;
+}
+.tp-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--b1);
+}
+.tp-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tm);
+  margin-bottom: 5px;
+}
+.tp-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+.tp-explain {
+  font-size: 12px;
+  color: var(--tm);
+  line-height: 1.6;
+  background: var(--s3);
+  border-left: 2px solid var(--b2);
+  padding: 6px 10px;
+  border-radius: 0 3px 3px 0;
+  margin-top: 4px;
+}
+.tp-note {
+  font-size: 12px;
+  color: var(--tm);
+  line-height: 1.6;
+  padding: 12px 16px;
+  border-top: 1px solid var(--b1);
+  background: var(--s2);
+}
+
+/* Footer */
+.footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--b1);
+  font-size: 10px;
+  color: var(--td);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+/* Option buttons granulares */
+.q-block {
+  margin-bottom: 16px;
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.q-label {
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--t);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--b1);
+}
+.q-label strong { color: var(--w); }
+.q-num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--g);
+  background: var(--gd);
+  border: 1px solid #00e5a030;
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.q-hint {
+  display: block;
+  font-size: 10.5px;
+  color: var(--td);
+  margin-top: 4px;
+  font-style: italic;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+}
+.opt-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--b2);
+  background: var(--s3);
+  color: var(--tm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.3;
+}
+.opt-btn:hover { border-color: var(--tm); color: var(--w); }
+.opt-btn.selected-bull { background: var(--gd); border-color: var(--g); color: var(--g); }
+.opt-btn.selected-bear { background: var(--rd); border-color: var(--r); color: var(--r); }
+.opt-btn.selected-amb  { background: var(--ad); border-color: var(--a); color: var(--a); }
+.opt-btn.selected-blue { background: var(--bld); border-color: var(--bl); color: var(--bl); }
+.opt-btn.selected-gray { background: #1c2333; border-color: var(--b2); color: var(--tm); }
+.opt-sub {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  opacity: 0.7;
+  line-height: 1.3;
+}
+
+/* State result box */
+.state-result {
+  margin: 4px 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--b2);
+  overflow: hidden;
+}
+.sr-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--td);
+  padding: 6px 14px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--b1);
+}
+.sr-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 14px 4px;
+}
+.sr-reason {
+  font-size: 11.5px;
+  color: var(--tm);
+  padding: 4px 14px 12px;
+  line-height: 1.5;
+}
+
+/* Indicator sections */
+.ind-section {
+  margin-bottom: 28px;
+}
+.ind-section:last-child { margin-bottom: 0; }
+
+.ind-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ind-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.ind-badge.nrp { background: var(--gd); color: var(--g); border: 1px solid #00e5a040; }
+.ind-badge.vse { background: var(--bld); color: var(--bl); border: 1px solid #3d8bff40; }
+
+.ind-desc {
+  font-size: 11.5px;
+  color: var(--tm);
+  line-height: 1.5;
+}
+.ind-desc strong { color: var(--w); }
+
+/* Dashboard preview */
+.dash-preview {
+  background: var(--s1);
+  border: 1px solid var(--b2);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+.dp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--b1);
+  font-size: 11.5px;
+}
+.dp-row:last-child { border-bottom: none; }
+.dp-label {
+  font-family: var(--font-mono);
+  color: var(--tm);
+  width: 100px;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+.dp-val {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  width: 160px;
+  flex-shrink: 0;
+}
+.dp-val.green { color: var(--g); }
+.dp-val.red { color: var(--r); }
+.dp-val.amber { color: var(--a); }
+.dp-note { color: var(--td); font-size: 11px; }
+
+/* Sig sub text */
+.sig-sub {
+  display: block;
+  font-size: 9px;
+  opacity: 0.65;
+  font-weight: 400;
+  margin-top: 3px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+/* Guide boxes */
+.guide-box {
+  background: var(--s3);
+  border: 1px solid var(--b2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.guide-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bl);
+  padding: 9px 14px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--b2);
+  font-weight: 600;
+}
+.guide-body {
+  padding: 14px;
+  font-size: 12px;
+  color: var(--tm);
+  line-height: 1.6;
+}
+.guide-body strong { color: var(--w); }
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.guide-item {
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--b2);
+}
+.guide-item.bull { border-color: #00e5a030; }
+.guide-item.bear { border-color: #ff3d5a30; }
+.guide-item.trans { border-color: #3d8bff30; }
+.guide-item.neutral { border-color: #ffcc0030; }
+.gi-head {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 10px;
+  letter-spacing: 0.04em;
+}
+.guide-item.bull .gi-head { background: var(--gd); color: var(--g); }
+.guide-item.bear .gi-head { background: var(--rd); color: var(--r); }
+.guide-item.trans .gi-head { background: var(--bld); color: var(--bl); }
+.guide-item.neutral .gi-head { background: var(--ad); color: var(--a); }
+.gi-body {
+  font-size: 11px;
+  color: var(--tm);
+  padding: 8px 10px;
+  line-height: 1.55;
+  background: var(--s1);
+}
+
+/* Disclaimer */
+.disclaimer {
+  background: #1a1200;
+  border: 1px solid #3d2d00;
+  border-left: 3px solid var(--a);
+  padding: 12px 16px;
+  border-radius: 0 4px 4px 0;
+  font-size: 11px;
+  color: #aa9050;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  .form-row, .form-row-3 { grid-template-columns: 1fr; }
+  .signal-grid { grid-template-columns: 1fr 1fr; }
+  .trade-card { grid-template-columns: 1fr 1fr; }
+  .hdr { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">OPT<span>-ENGINE</span> v1.0</div>
+      <div class="hdr-sub">Automated Options Decision System · NEXUS NRP · VSE Combo · PROTOCOL-OPT</div>
+    </div>
+    <div class="hdr-badge">S&P 500 · NDQ 100</div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <strong>Uso exclusivo como apoyo a la toma de decisiones.</strong> Este sistema automatiza el flujo del PROTOCOL-OPT v1.0 usando inteligencia artificial y búsqueda web en tiempo real. No constituye asesoría financiera. Toda decisión final es responsabilidad del trader.
+  </div>
+
+  <!-- PANEL 1: SEÑALES DE INDICADORES -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-num">01</span>
+      <span class="panel-title">Ingresa lo que ves en TradingView — el sistema determina el estado automáticamente</span>
+    </div>
+    <div class="panel-body">
+
+      <!-- Ticker y precio -->
+      <div class="form-row" style="margin-bottom:22px;">
+        <div class="field">
+          <label>Ticker / Subyacente</label>
+          <input type="text" id="ticker" placeholder="Ej: SPY, QQQ, AAPL, NVDA" />
+        </div>
+        <div class="field">
+          <label>Precio actual (USD) — opcional, se busca automáticamente</label>
+          <input type="number" id="price" placeholder="Ej: 520.50" step="0.01" />
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ NRP ══════════════════════════════════════════ -->
+      <div class="ind-section">
+        <div class="ind-header">
+          <span class="ind-badge nrp">NEXUS NRP v1.2</span>
+          <span class="ind-desc">Responde lo que ves en pantalla — el sistema calcula el estado final</span>
+        </div>
+
+        <!-- NRP Q1: Fondo del oscilador -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">NRP 1</span>
+            ¿De qué color es el <strong>fondo del panel oscilador</strong> (sub-panel inferior)?
+            <span class="q-hint">Es el color de fondo detrás de las líneas del oscilador PRISM</span>
+          </div>
+          <div class="btn-row" id="nrp-fondo">
+            <button class="opt-btn" data-group="nrp-fondo" data-val="verde" onclick="setOpt(this)">🟢 Verde<span class="opt-sub">Low-Vol Trend</span></button>
+            <button class="opt-btn" data-group="nrp-fondo" data-val="azul" onclick="setOpt(this)">🔵 Azul<span class="opt-sub">Acumulación</span></button>
+            <button class="opt-btn" data-group="nrp-fondo" data-val="amarillo" onclick="setOpt(this)">🟡 Amarillo<span class="opt-sub">Chop/Lateral</span></button>
+            <button class="opt-btn" data-group="nrp-fondo" data-val="rojo" onclick="setOpt(this)">🔴 Rojo<span class="opt-sub">Crash/Spike</span></button>
+          </div>
+        </div>
+
+        <!-- NRP Q2: HMM Dashboard -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">NRP 2</span>
+            En el <strong>Dashboard</strong>, ¿qué muestra la línea <strong>HMM Régimen</strong>?
+            <span class="q-hint">Busca la tabla del indicador en pantalla — línea con el nombre del régimen</span>
+          </div>
+          <div class="btn-row" id="nrp-hmm">
+            <button class="opt-btn" data-group="nrp-hmm" data-val="trend" onclick="setOpt(this)">✓ Low-Vol Trend<span class="opt-sub">Favorable — color verde</span></button>
+            <button class="opt-btn" data-group="nrp-hmm" data-val="acum" onclick="setOpt(this)">✓ Acumulación<span class="opt-sub">Favorable — color azul</span></button>
+            <button class="opt-btn" data-group="nrp-hmm" data-val="chop" onclick="setOpt(this)">◈ Chop/Lateral<span class="opt-sub">No operar — color amarillo</span></button>
+            <button class="opt-btn" data-group="nrp-hmm" data-val="crash" onclick="setOpt(this)">✗ Crash/Spike<span class="opt-sub">Peligro — color rojo</span></button>
+          </div>
+        </div>
+
+        <!-- NRP Q3: ADX -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">NRP 3</span>
+            En el <strong>Dashboard</strong>, ¿cómo aparece la línea <strong>ADX</strong>?
+            <span class="q-hint">Busca "ADX" en la tabla — muestra ✓ verde si está sobre 15, ✗ rojo si está bajo</span>
+          </div>
+          <div class="btn-row" id="nrp-adx">
+            <button class="opt-btn" data-group="nrp-adx" data-val="ok" onclick="setOpt(this)">✓ ADX ≥ 15<span class="opt-sub">Verde — hay tendencia real</span></button>
+            <button class="opt-btn" data-group="nrp-adx" data-val="bajo" onclick="setOpt(this)">✗ ADX &lt; 15<span class="opt-sub">Rojo — sin tendencia, bloqueado</span></button>
+            <button class="opt-btn" data-group="nrp-adx" data-val="novisible" onclick="setOpt(this)">No lo veo<span class="opt-sub">Dashboard no visible o dudoso</span></button>
+          </div>
+        </div>
+
+        <!-- NRP Q4: Trend Gate -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">NRP 4</span>
+            En el <strong>Dashboard</strong>, ¿qué muestra la línea <strong>Trend Gate</strong>?
+            <span class="q-hint">Indica si el precio está sobre o bajo la EMA 50 (línea amarilla en el gráfico)</span>
+          </div>
+          <div class="btn-row" id="nrp-gate">
+            <button class="opt-btn" data-group="nrp-gate" data-val="alcista" onclick="setOpt(this)">▲ Alcista<span class="opt-sub">Precio sobre EMA50 — solo BUY</span></button>
+            <button class="opt-btn" data-group="nrp-gate" data-val="bajista" onclick="setOpt(this)">▼ Bajista<span class="opt-sub">Precio bajo EMA50 — solo SELL</span></button>
+            <button class="opt-btn" data-group="nrp-gate" data-val="neutral" onclick="setOpt(this)">◈ Neutral<span class="opt-sub">Precio en zona ±0.5% de EMA50</span></button>
+            <button class="opt-btn" data-group="nrp-gate" data-val="novisible" onclick="setOpt(this)">No lo veo<span class="opt-sub">Dashboard no visible</span></button>
+          </div>
+        </div>
+
+        <!-- NRP Q5: Etiqueta sobre velas -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">NRP 5</span>
+            ¿Hay una <strong>etiqueta NRP sobre las velas</strong> del gráfico de precio en las últimas 3 barras?
+            <span class="q-hint">Mira el gráfico de precio (no el oscilador) — busca triángulos o cruces sobre/bajo las velas</span>
+          </div>
+          <div class="btn-row" id="nrp-label">
+            <button class="opt-btn" data-group="nrp-label" data-val="buy" onclick="setOpt(this)">🟢 NRP ▲ verde<span class="opt-sub">Etiqueta BUY — últimas 3 velas</span></button>
+            <button class="opt-btn" data-group="nrp-label" data-val="sell" onclick="setOpt(this)">🔴 NRP ▼ rojo<span class="opt-sub">Etiqueta SELL — últimas 3 velas</span></button>
+            <button class="opt-btn" data-group="nrp-label" data-val="exit" onclick="setOpt(this)">⚡ EXIT ✕ amarillo<span class="opt-sub">Cruz de salida — cerrar posición</span></button>
+            <button class="opt-btn" data-group="nrp-label" data-val="none" onclick="setOpt(this)">⏸ Sin etiqueta<span class="opt-sub">No hay señal en las últimas 3 velas</span></button>
+          </div>
+        </div>
+
+        <!-- NRP: Estado calculado -->
+        <div class="state-result" id="nrp-result" style="display:none;">
+          <div class="sr-label">Estado NRP calculado automáticamente:</div>
+          <div class="sr-value" id="nrp-result-text">—</div>
+          <div class="sr-reason" id="nrp-result-reason"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════ VSE ══════════════════════════════════════════ -->
+      <div class="ind-section">
+        <div class="ind-header">
+          <span class="ind-badge vse">VSE Combo</span>
+          <span class="ind-desc">Confirmador de momentum — responde lo que ves en el gráfico de precio</span>
+        </div>
+
+        <!-- VSE Q1: Etiqueta -->
+        <div class="q-block">
+          <div class="q-label">
+            <span class="q-num">VSE 1</span>
+            ¿Hay una etiqueta <strong>BUY o SELL del VSE</strong> sobre las velas del gráfico de precio?
+            <span class="q-hint">El VSE muestra etiquetas de color directamente sobre o bajo las velas en el gráfico 1D</span>
+          </div>
+          <div class="btn-row" id="vse-label">
+            <button class="opt-btn" data-group="vse-label" data-val="buy" onclick="setOpt(this)">📈 BUY visible<span class="opt-sub">Etiqueta BUY sobre una vela reciente</span></button>
+            <button class="opt-btn" data-group="vse-label" data-val="sell" onclick="setOpt(this)">📉 SELL visible<span class="opt-sub">Etiqueta SELL sobre una vela reciente</span></button>
+            <button class="opt-btn" data-group="vse-label" data-val="none" onclick="setOpt(this)">⏸ Sin etiqueta<span class="opt-sub">No hay BUY ni SELL visible</span></button>
+          </div>
+        </div>
+
+        <!-- VSE Q2: Antigüedad -->
+        <div class="q-block" id="vse-age-block" style="display:none;">
+          <div class="q-label">
+            <span class="q-num">VSE 2</span>
+            ¿En qué barra apareció esa etiqueta? (cuenta desde la barra actual hacia atrás)
+            <span class="q-hint">Barra 1 = la última vela cerrada hoy. Barra 2 = ayer. Barra 3 = anteayer, etc.</span>
+          </div>
+          <div class="btn-row" id="vse-age">
+            <button class="opt-btn" data-group="vse-age" data-val="1" onclick="setOpt(this)">Barra 1<span class="opt-sub">Hoy — señal fresca</span></button>
+            <button class="opt-btn" data-group="vse-age" data-val="2" onclick="setOpt(this)">Barra 2<span class="opt-sub">Ayer — vigente</span></button>
+            <button class="opt-btn" data-group="vse-age" data-val="3" onclick="setOpt(this)">Barra 3<span class="opt-sub">Hace 2 días — vigente</span></button>
+            <button class="opt-btn" data-group="vse-age" data-val="4" onclick="setOpt(this)">Barra 4–5<span class="opt-sub">Hace 3–4 días — debilitándose</span></button>
+            <button class="opt-btn" data-group="vse-age" data-val="5" onclick="setOpt(this)">Más de 5<span class="opt-sub">Señal vieja — ya no es válida</span></button>
+          </div>
+        </div>
+
+        <!-- VSE: Estado calculado -->
+        <div class="state-result" id="vse-result" style="display:none;">
+          <div class="sr-label">Estado VSE calculado automáticamente:</div>
+          <div class="sr-value" id="vse-result-text">—</div>
+          <div class="sr-reason" id="vse-result-reason"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PANEL 2: PARÁMETROS ADICIONALES -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-num">02</span>
+      <span class="panel-title">Parámetros Operacionales</span>
+    </div>
+    <div class="panel-body">
+      <div class="form-row-3">
+        <div class="field">
+          <label>Capital disponible para opciones (USD)</label>
+          <input type="number" id="capital" placeholder="Ej: 5000" />
+        </div>
+        <div class="field">
+          <label>IV Rank conocido (si lo tienes, 0–100)</label>
+          <input type="number" id="ivrank" placeholder="Ej: 28 (o dejar vacío)" min="0" max="100" />
+        </div>
+        <div class="field">
+          <label>Perfil de riesgo</label>
+          <select id="risk-profile">
+            <option value="standard">Estándar (Delta 0.45–0.55, DTE 30–45)</option>
+            <option value="aggressive">Agresivo (Delta 0.35–0.45, DTE 21–30)</option>
+            <option value="conservative">Conservador (Delta 0.55–0.70, DTE 45–60)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>¿Hay earnings próximos del subyacente? (días)</label>
+          <input type="number" id="earnings" placeholder="Ej: 14 (o 0 si no hay)" min="0" />
+        </div>
+        <div class="field">
+          <label>Contexto adicional (opcional)</label>
+          <input type="text" id="context" placeholder="Ej: soporte en 515, VIX en 18, post-FOMC..." />
+        </div>
+      </div>
+
+      <button class="run-btn" id="run-btn" onclick="runAnalysis()">
+        <span id="run-icon">⚡</span>
+        <span id="run-label">EJECUTAR ANÁLISIS PROTOCOL-OPT</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-num">→</span>
+        <span class="panel-title">Procesando análisis en tiempo real...</span>
+      </div>
+      <div class="panel-body" style="padding:12px 18px;">
+        <div class="progress-step" id="step-1">
+          <span class="step-icon">🔍</span>
+          <span class="step-text">Verificando señales de indicadores y filtro de régimen</span>
+          <span class="step-status pending" id="s1-status">Pendiente</span>
+        </div>
+        <div class="progress-step" id="step-2">
+          <span class="step-icon">📊</span>
+          <span class="step-text">Consultando IV Rank y volatilidad implícita en tiempo real</span>
+          <span class="step-status pending" id="s2-status">Pendiente</span>
+        </div>
+        <div class="progress-step" id="step-3">
+          <span class="step-icon">📋</span>
+          <span class="step-text">Analizando cadena de opciones y seleccionando strike/DTE</span>
+          <span class="step-status pending" id="s3-status">Pendiente</span>
+        </div>
+        <div class="progress-step" id="step-4">
+          <span class="step-icon">📰</span>
+          <span class="step-text">Revisando contexto de mercado y noticias relevantes</span>
+          <span class="step-status pending" id="s4-status">Pendiente</span>
+        </div>
+        <div class="progress-step" id="step-5">
+          <span class="step-icon">🧠</span>
+          <span class="step-text">Generando veredicto final y parámetros del trade</span>
+          <span class="step-status pending" id="s5-status">Pendiente</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-wrap" id="result-wrap">
+
+    <div class="verdict" id="verdict-banner">
+      <div class="verdict-header go" id="verdict-header">
+        <div>
+          <div class="verdict-label">Veredicto PROTOCOL-OPT v1.0</div>
+          <div class="verdict-text go" id="verdict-text">GO — OPERAR</div>
+        </div>
+        <div class="verdict-emoji" id="verdict-emoji">✅</div>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-head">🔬 Análisis Completo</div>
+      <div class="result-section-body" id="analysis-body"></div>
+    </div>
+
+    <div class="result-section" id="trade-params-section" style="display:none;">
+      <div class="result-section-head">📋 Parámetros del Trade — Qué hacer exactamente</div>
+      <div class="result-section-body">
+        <div id="trade-card"></div>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-head">⚠️ Alertas y Consideraciones</div>
+      <div class="result-section-body" id="alerts-body"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    OPT-ENGINE v1.0 · PROTOCOL-OPT v1.0 · Pablo Morales C. · Arauco, Chile · 2026<br>
+    Indicadores: NEXUS NRP · VSE Combo · Broker objetivo: IBKR · Mercados: S&P 500 · NASDAQ 100
+  </div>
+
+</div>
+
+<script type="text/javascript">
+// ── STATE ──
+const state = {
+  nexus: null,   // calculado
+  vse: null,     // calculado
+  nrpInputs: {}, // valores raw del usuario
+  vseInputs: {}  // valores raw del usuario
+};
+
+// Colores para cada tipo de respuesta
+const optColors = {
+  // NRP fondo
+  'verde':'bull','azul':'blue','amarillo':'amb','rojo':'bear',
+  // NRP hmm
+  'trend':'bull','acum':'blue','chop':'amb','crash':'bear',
+  // NRP adx
+  'ok':'bull','bajo':'bear','novisible':'gray',
+  // NRP gate
+  'alcista':'bull','bajista':'bear','neutral':'amb',
+  // NRP label
+  'buy':'bull','sell':'bear','exit':'amb','none':'gray',
+  // VSE label
+  'none':'gray',
+  // VSE age
+  '1':'bull','2':'bull','3':'bull','4':'amb','5':'bear'
+};
+
+function setOpt(btn) {
+  const group = btn.dataset.group;
+  // Deseleccionar todos del mismo grupo
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(b => {
+    b.className = b.className.replace(/selected-\S+/g,'').trim();
+  });
+  // Seleccionar este
+  const col = optColors[btn.dataset.val] || 'gray';
+  btn.classList.add('selected-' + col);
+  // Guardar valor
+  if (group.startsWith('nrp')) {
+    state.nrpInputs[group] = btn.dataset.val;
+    // Mostrar/ocultar bloque edad VSE no aplica aquí
+    evaluateNRP();
+  } else {
+    state.vseInputs[group] = btn.dataset.val;
+    // Mostrar bloque de edad si hay etiqueta
+    if (group === 'vse-label') {
+      const ageBlock = document.getElementById('vse-age-block');
+      ageBlock.style.display = btn.dataset.val !== 'none' ? 'block' : 'none';
+      if (btn.dataset.val === 'none') {
+        state.vseInputs['vse-age'] = null;
+      }
+    }
+    evaluateVSE();
+  }
+}
+
+function evaluateNRP() {
+  const r = state.nrpInputs;
+  const fondo  = r['nrp-fondo'];
+  const hmm    = r['nrp-hmm'];
+  const adx    = r['nrp-adx'];
+  const gate   = r['nrp-gate'];
+  const label  = r['nrp-label'];
+
+  // Necesitamos al menos fondo + hmm + label para evaluar
+  if (!fondo || !hmm || !label) return;
+
+  const el     = document.getElementById('nrp-result');
+  const elText = document.getElementById('nrp-result-text');
+  const elReas = document.getElementById('nrp-result-reason');
+  el.style.display = 'block';
+
+  // Régimen operable?
+  const regOperable = (hmm === 'trend' || hmm === 'acum') &&
+                      (fondo === 'verde' || fondo === 'azul');
+  const adxOk = adx === 'ok' || adx === 'novisible';
+  const exitSignal = label === 'exit';
+  const hasBuy  = label === 'buy';
+  const hasSell = label === 'sell';
+  const noLabel = label === 'none';
+
+  if (exitSignal) {
+    state.nexus = 'transition';
+    elText.textContent = '⚡ EXIT / TRANSICIÓN';
+    elText.style.color = 'var(--bl)';
+    elReas.textContent = 'La cruz EXIT indica que el HMM cambió a régimen desfavorable o el ADX cayó bajo 15. Cierra posiciones abiertas. No abrir nuevas opciones.';
+  } else if (!regOperable) {
+    state.nexus = 'lateral';
+    elText.textContent = '🟡 SIN SEÑAL — RÉGIMEN NO OPERABLE';
+    elText.style.color = 'var(--a)';
+    const motivo = hmm === 'chop' ? 'Chop/Lateral' : hmm === 'crash' ? 'Crash/Spike' : 'fondo no coincide con régimen favorable';
+    elReas.textContent = `El HMM está en ${motivo}. El protocolo bloquea todas las señales en este régimen. Esperar a que el fondo cambie a verde o azul.`;
+  } else if (!adxOk) {
+    state.nexus = 'lateral';
+    elText.textContent = '🟡 SIN SEÑAL — ADX BLOQUEADO';
+    elText.style.color = 'var(--a)';
+    elReas.textContent = 'El régimen HMM es favorable pero el ADX está bajo 15, indicando que no hay tendencia real. Las señales están bloqueadas hasta que el ADX suba.';
+  } else if (hasBuy) {
+    state.nexus = 'bullish_confirmed';
+    const gateOk = gate === 'alcista' || gate === 'neutral' || gate === 'novisible';
+    if (gateOk) {
+      elText.textContent = '🟢 NRP BUY CONFIRMADO';
+      elText.style.color = 'var(--g)';
+      elReas.textContent = 'Etiqueta NRP ▲ activa, régimen HMM operable (' + (hmm==='trend'?'Low-Vol Trend':'Acumulación') + '), ADX con tendencia, Trend Gate alcista. Todos los filtros alineados para CALL.';
+    } else {
+      elText.textContent = '⚠️ NRP BUY con Trend Gate bajista';
+      elText.style.color = 'var(--a)';
+      elReas.textContent = 'Hay etiqueta NRP ▲ pero el precio está bajo la EMA50 (Trend Gate bajista). El NRP emitió señal pero la compuerta direccional la debilita. Operar con cautela extra o esperar confirmación.';
+    }
+  } else if (hasSell) {
+    state.nexus = 'bearish_confirmed';
+    const gateOk = gate === 'bajista' || gate === 'neutral' || gate === 'novisible';
+    if (gateOk) {
+      elText.textContent = '🔴 NRP SELL CONFIRMADO';
+      elText.style.color = 'var(--r)';
+      elReas.textContent = 'Etiqueta NRP ▼ activa, régimen HMM operable (' + (hmm==='trend'?'Low-Vol Trend':'Acumulación') + '), ADX con tendencia, Trend Gate bajista. Todos los filtros alineados para PUT.';
+    } else {
+      elText.textContent = '⚠️ NRP SELL con Trend Gate alcista';
+      elText.style.color = 'var(--a)';
+      elReas.textContent = 'Hay etiqueta NRP ▼ pero el precio está sobre la EMA50 (Trend Gate alcista). Señal debilitada por contradicción de compuerta. Considerar no operar.';
+    }
+  } else if (noLabel) {
+    state.nexus = 'lateral';
+    elText.textContent = '⏸ RÉGIMEN FAVORABLE — SIN SEÑAL AÚN';
+    elText.style.color = 'var(--tm)';
+    elReas.textContent = 'El HMM está en régimen operable y el ADX tiene tendencia, pero aún no ha aparecido etiqueta NRP ▲/▼. Esto es el momento de monitorear activamente. Esperar la próxima etiqueta.';
+  }
+}
+
+function evaluateVSE() {
+  const r = state.vseInputs;
+  const label = r['vse-label'];
+  const age   = r['vse-age'];
+
+  if (!label) return;
+
+  const el     = document.getElementById('vse-result');
+  const elText = document.getElementById('vse-result-text');
+  const elReas = document.getElementById('vse-result-reason');
+  el.style.display = 'block';
+
+  if (label === 'none') {
+    state.vse = 'none';
+    elText.textContent = '⏸ SIN SEÑAL VSE';
+    elText.style.color = 'var(--tm)';
+    elReas.textContent = 'No hay etiqueta BUY ni SELL visible. Sin confirmación de momentum. Según el manual NRP: si operas solo con NRP, reduce el tamaño a 60–70% del capital planificado.';
+    return;
+  }
+
+  if (!age) return; // esperar que elija edad
+
+  const ageNum = parseInt(age);
+  if (label === 'buy') {
+    if (ageNum <= 3) {
+      state.vse = 'buy';
+      elText.textContent = ageNum === 1 ? '📈 BUY ACTIVO — Señal fresca (barra 1)' :
+                           ageNum === 2 ? '📈 BUY ACTIVO — Señal vigente (barra 2)' :
+                                          '📈 BUY ACTIVO — Señal vigente (barra 3)';
+      elText.style.color = 'var(--g)';
+      elReas.textContent = `Etiqueta BUY en barra ${ageNum}. Señal vigente y válida para confirmar entrada en CALL. Con NRP BUY + VSE BUY: posición al 100%.`;
+    } else if (ageNum === 4) {
+      state.vse = 'buy';
+      elText.textContent = '⚠️ BUY — Señal debilitándose (barra 4–5)';
+      elText.style.color = 'var(--a)';
+      elReas.textContent = 'La etiqueta BUY tiene 4–5 barras. El momentum puede estar diluyéndose. Si decides operar, reduce el tamaño de posición al 50–60%.';
+    } else {
+      state.vse = 'none';
+      elText.textContent = '⏸ BUY EXPIRADO (más de 5 barras)';
+      elText.style.color = 'var(--tm)';
+      elReas.textContent = 'La señal BUY tiene más de 5 barras de antigüedad. Se considera expirada. No usar como confirmación. Esperar nueva etiqueta VSE.';
+    }
+  } else if (label === 'sell') {
+    if (ageNum <= 3) {
+      state.vse = 'sell';
+      elText.textContent = ageNum === 1 ? '📉 SELL ACTIVO — Señal fresca (barra 1)' :
+                           ageNum === 2 ? '📉 SELL ACTIVO — Señal vigente (barra 2)' :
+                                          '📉 SELL ACTIVO — Señal vigente (barra 3)';
+      elText.style.color = 'var(--r)';
+      elReas.textContent = `Etiqueta SELL en barra ${ageNum}. Señal vigente y válida para confirmar entrada en PUT. Con NRP SELL + VSE SELL: posición al 100%.`;
+    } else if (ageNum === 4) {
+      state.vse = 'sell';
+      elText.textContent = '⚠️ SELL — Señal debilitándose (barra 4–5)';
+      elText.style.color = 'var(--a)';
+      elReas.textContent = 'La etiqueta SELL tiene 4–5 barras. Momentum diluyéndose. Reduce tamaño de posición al 50–60%.';
+    } else {
+      state.vse = 'none';
+      elText.textContent = '⏸ SELL EXPIRADO (más de 5 barras)';
+      elText.style.color = 'var(--tm)';
+      elReas.textContent = 'La señal SELL tiene más de 5 barras. Se considera expirada. Esperar nueva etiqueta VSE.';
+    }
+  }
+}
+
+// Legacy — ya no se usa directamente pero se mantiene por compatibilidad
+function setSignal(which, btn, type) {}
+
+// ── PROGRESS HELPERS ──
+function stepState(id, status) {
+  const step = document.getElementById('step-' + id);
+  const stat = document.getElementById('s' + id + '-status');
+  step.classList.remove('active','done','error');
+  stat.classList.remove('pending','running','done','error');
+  if (status === 'running') {
+    step.classList.add('active');
+    stat.textContent = 'Ejecutando...';
+    stat.classList.add('running');
+    // replace icon with spinner
+    const icon = step.querySelector('.step-icon');
+    icon.innerHTML = '<div class="spinner"></div>';
+  } else if (status === 'done') {
+    step.classList.add('done');
+    stat.textContent = 'Completado';
+    stat.classList.add('done');
+  } else if (status === 'error') {
+    step.classList.add('error');
+    stat.textContent = 'Error';
+    stat.classList.add('error');
+  }
+}
+
+function resetSteps() {
+  [1,2,3,4,5].forEach(i => {
+    const step = document.getElementById('step-' + i);
+    const stat = document.getElementById('s' + i + '-status');
+    step.className = 'progress-step';
+    stat.className = 'step-status pending';
+    stat.textContent = 'Pendiente';
+  });
+  // restore icons
+  const icons = ['🔍','📊','📋','📰','🧠'];
+  [1,2,3,4,5].forEach((i,idx) => {
+    document.getElementById('step-' + i).querySelector('.step-icon').innerHTML = icons[idx];
+  });
+}
+
+// ── MAIN ANALYSIS ──
+async function runAnalysis() {
+  const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+  const price = document.getElementById('price').value.trim();
+  const capital = document.getElementById('capital').value.trim();
+  const ivrank = document.getElementById('ivrank').value.trim();
+  const riskProfile = document.getElementById('risk-profile').value;
+  const earnings = document.getElementById('earnings').value.trim();
+  const context = document.getElementById('context').value.trim();
+
+  if (!ticker) {
+    alert('Por favor ingresa el ticker del subyacente.');
+    return;
+  }
+  if (!state.nexus) {
+    alert('Por favor responde al menos las preguntas NRP 1, NRP 2 y NRP 5 para que el sistema pueda calcular el estado NRP.');
+    return;
+  }
+  if (!state.vse) {
+    alert('Por favor responde la pregunta VSE 1 (y VSE 2 si hay etiqueta) para que el sistema calcule el estado VSE.');
+    return;
+  }
+
+  // UI reset
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  document.getElementById('run-label').textContent = 'ANALIZANDO...';
+  document.getElementById('progress-wrap').classList.add('visible');
+  document.getElementById('result-wrap').classList.remove('visible');
+  resetSteps();
+
+  // Build prompt
+  // Construir descripcion NRP desde inputs raw del usuario
+  const nrpRaw = state.nrpInputs;
+  const fondoMap = {verde:'Verde (Low-Vol Trend)',azul:'Azul (Acumulacion)',amarillo:'Amarillo (Chop)',rojo:'Rojo (Crash)'};
+  const hmmMap   = {trend:'Low-Vol Trend operable',acum:'Acumulacion operable',chop:'Chop NO operable',crash:'Crash/Spike PELIGRO'};
+  const adxMap   = {ok:'ADX mayor o igual a 15 - tendencia confirmada',bajo:'ADX menor a 15 - bloqueado',novisible:'ADX no visible en dashboard'};
+  const gateMap  = {alcista:'Trend Gate ALCISTA precio sobre EMA50',bajista:'Trend Gate BAJISTA precio bajo EMA50',neutral:'Trend Gate NEUTRAL zona EMA50',novisible:'Trend Gate no visible'};
+  const labelMap = {buy:'Etiqueta NRP triangulo VERDE en ultimas 3 velas',sell:'Etiqueta NRP triangulo ROJO en ultimas 3 velas',exit:'Cruz EXIT amarilla visible - alerta de salida',none:'Sin etiqueta NRP en las ultimas 3 velas'};
+  const nrpDesc = [
+    'Fondo oscilador: ' + (fondoMap[nrpRaw['nrp-fondo']] || 'no respondido'),
+    'HMM Regimen dashboard: ' + (hmmMap[nrpRaw['nrp-hmm']] || 'no respondido'),
+    'ADX dashboard: ' + (adxMap[nrpRaw['nrp-adx']] || 'no respondido'),
+    'Trend Gate dashboard: ' + (gateMap[nrpRaw['nrp-gate']] || 'no respondido'),
+    'Etiqueta sobre velas: ' + (labelMap[nrpRaw['nrp-label']] || 'no respondido'),
+    'Estado calculado por el sistema: ' + (document.getElementById('nrp-result-text')?.textContent || state.nexus)
+  ].join('. ');
+
+  const vseRaw = state.vseInputs;
+  const vseLabelMap = {buy:'Etiqueta BUY visible',sell:'Etiqueta SELL visible',none:'Sin etiqueta'};
+  const vseAgeMap   = {'1':'barra 1 hoy señal fresca','2':'barra 2 ayer vigente','3':'barra 3 hace 2 dias vigente','4':'barra 4-5 debilitandose','5':'mas de 5 barras expirada'};
+  const vseDesc = [
+    'Etiqueta VSE: ' + (vseLabelMap[vseRaw['vse-label']] || 'no respondido'),
+    vseRaw['vse-age'] ? 'Antiguedad: ' + (vseAgeMap[vseRaw['vse-age']] || '') : '',
+    'Estado calculado: ' + (document.getElementById('vse-result-text')?.textContent || state.vse)
+  ].filter(Boolean).join('. ');
+
+  const nexusLabels = {
+    bullish_confirmed: nrpDesc,
+    bearish_confirmed: nrpDesc,
+    transition: nrpDesc,
+    lateral: nrpDesc
+  };
+  const vseLabels = {
+    buy: vseDesc,
+    sell: vseDesc,
+    none: vseDesc,
+    divergent: vseDesc
+  };
+  const riskLabels = {
+    standard: 'Estándar (Delta 0.45–0.55, DTE 30–45 días)',
+    aggressive: 'Agresivo (Delta 0.35–0.45, DTE 21–30 días)',
+    conservative: 'Conservador (Delta 0.55–0.70, DTE 45–60 días)'
+  };
+
+  const prompt = `Eres un experto en opciones financieras con más de 20 años de experiencia en swing trading cuantitativo sobre acciones del S&P 500 y NASDAQ 100. Debes ejecutar el PROTOCOL-OPT v1.0 completo para el siguiente setup y emitir un veredicto final.
+
+## INPUT DEL TRADER
+
+- **Ticker / Subyacente:** ${ticker}
+- **Precio actual:** ${price ? '$' + price : 'No especificado (búscalo en tiempo real)'}
+- **Capital disponible para opciones:** ${capital ? '$' + capital + ' USD' : 'No especificado'}
+- **Perfil de riesgo:** ${riskLabels[riskProfile]}
+- **Earnings próximos:** ${earnings ? earnings + ' días' : 'No especificado'}
+- **Contexto adicional:** ${context || 'Ninguno'}
+
+## SEÑALES DE INDICADORES PROPIOS
+
+- **NEXUS NRP (Regime Pulse):** ${nexusLabels[state.nexus]}
+- **VSE Combo:** ${vseLabels[state.vse]}
+- **IV Rank conocido por el trader:** ${ivrank ? ivrank + '%' : 'No disponible — debes buscarlo en tiempo real'}
+
+## PROTOCOLO A EJECUTAR
+
+Sigue este flujo de decisión EXACTO (5 pasos obligatorios):
+
+### PASO 1 — FILTRO DE RÉGIMEN (NEXUS NRP)
+Evalúa si el régimen permite operar. Reglas:
+- Bullish Confirmed → Solo CALLS permitidas
+- Bearish Confirmed → Solo PUTS permitidas  
+- Transition o Lateral → NO OPERAR (VEREDICTO: ESPERAR)
+
+### PASO 2 — CONFIRMACIÓN VSE COMBO
+Verifica alineación entre VSE y NEXUS:
+- BUY + Bullish → Válido para CALLS
+- SELL + Bearish → Válido para PUTS
+- Cualquier divergencia → NO OPERAR (VEREDICTO: ESPERAR)
+- Sin señal → ESPERAR
+
+### PASO 3 — IV RANK Y ESTRATEGIA
+Usa web search para buscar el IV Rank actual de ${ticker} en marketchameleon.com o fuentes similares. También busca la volatilidad implícita actual.
+- IV Rank < 30% → Long Call / Long Put directa
+- IV Rank 30–50% → Bull/Bear Spread (Debit Spread)
+- IV Rank > 50% → Credit Spread (cobrar prima)
+
+### PASO 4 — CONTEXTO DE MERCADO
+Usa web search para buscar:
+1. Precio actual de ${ticker} si no fue proporcionado
+2. Noticias relevantes recientes sobre ${ticker} (últimas 48h)
+3. Condición actual del VIX
+4. Niveles técnicos relevantes (soporte/resistencia clave)
+5. Próximos eventos de riesgo (earnings, FOMC, datos macro)
+
+### PASO 5 — VEREDICTO FINAL Y PARÁMETROS DEL TRADE
+Si los pasos 1 y 2 dan GO: emite parámetros completos del trade.
+Si hay NO-GO en algún paso: explica por qué y qué esperar.
+
+## FORMATO DE RESPUESTA REQUERIDO
+
+Debes responder EXCLUSIVAMENTE con un objeto JSON válido. Sin texto antes ni después. Sin bloques de código. Sin comillas triples. Solo el JSON puro.
+
+Usa exactamente estas claves y tipos. Los valores entre paréntesis son las opciones válidas para cada campo:
+
+- verdict: string con uno de estos valores exactos: "GO", "NO_GO" o "WAIT"
+- verdict_reason: string con frase corta explicando el veredicto
+- step1: objeto con claves: title (string), result (string: "PASS" o "FAIL"), analysis (string)
+- step2: objeto con claves: title (string), result (string: "PASS" o "FAIL"), analysis (string)
+- step3: objeto con claves: title (string), result (string: "PASS" o "INFO"), iv_rank_found (numero o null), strategy (string), analysis (string)
+- step4: objeto con claves: title (string), result (string: "CLEAR", "CAUTION" o "RISK"), price_found (numero o null), vix_level (numero o null), analysis (string)
+- step5: objeto con estas claves exactas:
+  - title: string
+  - type: string con valor "CALL", "PUT" o null
+  - strategy_name: string con el nombre completo de la estrategia (ej: "Long Call", "Bull Call Spread", "Long Put")
+  - strike_entry: numero con el strike de entrada principal (la opcion que COMPRAS). Solo el numero, sin texto.
+  - strike_entry_label: string corto que explica ese strike en lenguaje simple (ej: "Compras esta Call. Es el strike ATM mas cercano al precio actual.")
+  - strike_exit: numero o null. Solo para spreads: el strike de la opcion que VENDES para reducir costo. null si es opcion simple.
+  - strike_exit_label: string corto que explica ese strike en lenguaje simple (ej: "Vendes esta Call mas lejana para financiar parte del costo. Limita tu ganancia maxima."), o null si no aplica.
+  - spread_cost_max: numero o null. Solo para spreads: la ganancia maxima posible en dolares por contrato si el precio llega al strike de venta. null si es opcion simple.
+  - delta_target: string con el rango de delta objetivo (ej: "0.45 a 0.55")
+  - delta_explain: string en lenguaje simple que explica que significa ese delta (ej: "Significa que por cada dolar que suba el subyacente, tu opcion ganara aproximadamente 50 centavos de valor.")
+  - dte_recommendation: numero entero con los dias al vencimiento recomendados
+  - expiration_label: string con la fecha de vencimiento sugerida en formato legible (ej: "20 de junio 2026")
+  - dte_explain: string que explica por que ese DTE (ej: "Con 45 dias tienes tiempo suficiente para que el movimiento ocurra sin que el paso del tiempo destruya tu prima demasiado rapido.")
+  - prima_estimada: numero o null con el costo estimado en dolares de UNA opcion (no del contrato)
+  - costo_contrato: numero o null con el costo total del contrato (prima x 100)
+  - contracts_suggested: numero entero o null
+  - stop_loss_precio_prima: string con el nivel de prima en dolares que activa el stop (ej: "Si la prima baja a 2.40 dolares, cierra la posicion.")
+  - stop_loss_explicacion: string simple que explica el stop en terminos del subyacente (ej: "Eso ocurre aproximadamente si SPY cae por debajo de 510.")
+  - tp1_prima: string con la prima objetivo del TP1 (ej: "Si la prima sube a 8.64 dolares")
+  - tp1_accion: string con la accion a tomar (ej: "Cierra la mitad de los contratos. Mueve el stop del resto a tu precio de compra original.")
+  - tp2_prima: string con la prima objetivo del TP2 (ej: "Si la prima sube a 12.00 dolares")
+  - tp2_accion: string con la accion a tomar (ej: "Cierra el resto de los contratos. Trade terminado.")
+  - analysis: string conciso con observaciones adicionales, maximo 2 oraciones
+- alerts: array de strings con alertas relevantes
+- summary: string con resumen ejecutivo de 2 a 3 oraciones
+
+IMPORTANTE: iv_rank_found, price_found, vix_level, risk_per_contract y contracts_suggested deben ser numeros sin unidades ni texto, o null si no se encontraron. Ningun campo puede contener el caracter pipe. Todo texto debe ser JSON string valido sin caracteres de control. Los campos analysis de cada paso deben ser concisos: maximo 3 oraciones cada uno. El campo summary maximo 2 oraciones.`;
+
+  try {
+    // Animate steps with delays
+    stepState(1, 'running');
+    await delay(600);
+
+    stepState(1, 'done');
+    stepState(2, 'running');
+    await delay(500);
+
+    stepState(2, 'done');
+    stepState(3, 'running');
+    await delay(400);
+
+    stepState(3, 'done');
+    stepState(4, 'running');
+
+    // Actual API call
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 4000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error('API Error: ' + response.status + ' — ' + err);
+    }
+
+    const data = await response.json();
+
+    stepState(4, 'done');
+    stepState(5, 'running');
+    await delay(400);
+
+    // Extract text content
+    const textBlock = data.content.find(b => b.type === 'text');
+    if (!textBlock) throw new Error('No se recibió respuesta de texto de la API.');
+
+    let raw = textBlock.text.trim();
+
+    // Limpiar cualquier wrapper de markdown
+    raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+
+    // Extraer solo el bloque JSON (desde primer { hasta último })
+    const firstBrace = raw.indexOf('{');
+    const lastBrace = raw.lastIndexOf('}');
+    if (firstBrace === -1 || lastBrace === -1) {
+      throw new Error('La respuesta no contiene JSON válido. Respuesta recibida: ' + raw.substring(0, 300));
+    }
+    raw = raw.substring(firstBrace, lastBrace + 1);
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch(e) {
+      // Intentar limpiar caracteres problemáticos comunes
+      const cleaned = raw
+        .replace(/[\u0000-\u001F\u007F]/g, ' ') // caracteres de control
+        .replace(/,\s*}/g, '}')                  // trailing commas en objetos
+        .replace(/,\s*]/g, ']');                 // trailing commas en arrays
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch(e2) {
+        throw new Error('JSON inválido (pos ' + e.message + '). Fragmento: ' + raw.substring(0, 200));
+      }
+    }
+
+    stepState(5, 'done');
+    await delay(300);
+
+    renderResult(parsed, ticker, riskProfile);
+
+  } catch(err) {
+    [1,2,3,4,5].forEach(i => {
+      const step = document.getElementById('step-' + i);
+      if (step.classList.contains('active')) stepState(i, 'error');
+    });
+    document.getElementById('result-wrap').classList.add('visible');
+    document.getElementById('verdict-header').className = 'verdict-header no-go';
+    document.getElementById('verdict-text').className = 'verdict-text no-go';
+    document.getElementById('verdict-text').textContent = 'ERROR DE ANÁLISIS';
+    document.getElementById('verdict-emoji').textContent = '⚠️';
+    document.getElementById('analysis-body').innerHTML = `<strong style="color:var(--r)">Error:</strong> ${err.message}<br><br>Por favor verifica tu conexión y vuelve a intentarlo.`;
+    document.getElementById('alerts-body').innerHTML = 'Revisa los datos ingresados e intenta nuevamente.';
+    document.getElementById('trade-params-section').style.display = 'none';
+  } finally {
+    btn.disabled = false;
+    document.getElementById('run-label').textContent = 'EJECUTAR ANÁLISIS PROTOCOL-OPT';
+    document.getElementById('run-icon').textContent = '⚡';
+  }
+}
+
+function renderResult(data, ticker, riskProfile) {
+  document.getElementById('result-wrap').classList.add('visible');
+
+  const vh = document.getElementById('verdict-header');
+  const vt = document.getElementById('verdict-text');
+  const ve = document.getElementById('verdict-emoji');
+  const v  = data.verdict;
+
+  vh.className = 'verdict-header ' + (v === 'GO' ? 'go' : v === 'NO_GO' ? 'no-go' : 'wait');
+  vt.className = 'verdict-text '   + (v === 'GO' ? 'go' : v === 'NO_GO' ? 'no-go' : 'wait');
+
+  if (v === 'GO') {
+    vt.textContent = '✅ GO — OPERAR'; ve.textContent = '🚀';
+  } else if (v === 'NO_GO') {
+    vt.textContent = '❌ NO-GO — NO OPERAR'; ve.textContent = '🛑';
+  } else {
+    vt.textContent = '⏳ WAIT — ESPERAR SEÑAL'; ve.textContent = '⏸';
+  }
+
+  // ── Análisis paso a paso ──
+  const steps      = [data.step1, data.step2, data.step3, data.step4, data.step5];
+  const stepIcons  = ['🔬','⚡','📊','📰','🎯'];
+  const resultColor = { 'PASS':'tg','FAIL':'tr','INFO':'tb','CLEAR':'tg','CAUTION':'ta','RISK':'tr' };
+  let html = '';
+
+  if (data.summary) {
+    html += `<div style="background:var(--s3);border:1px solid var(--b2);border-left:3px solid var(--g);padding:14px 16px;border-radius:0 4px 4px 0;margin-bottom:20px;font-size:13px;line-height:1.7;color:var(--t);">
+      <strong style="color:var(--g);">RESUMEN EJECUTIVO:</strong> ${data.summary}</div>`;
+  }
+
+  steps.forEach((step, idx) => {
+    if (!step) return;
+    const resultTag = step.result ? `<span class="tag ${resultColor[step.result] || 'tb'}">${step.result}</span>` : '';
+    html += `<div style="margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:14px;">${stepIcons[idx]}</span>
+        <strong style="color:var(--w);font-size:12px;">PASO ${idx+1}: ${step.title}</strong>
+        ${resultTag}
+      </div>
+      <div style="padding-left:22px;color:var(--tm);font-size:12.5px;line-height:1.7;">${formatText(step.analysis || '')}</div>`;
+
+    if (idx === 2 && step.iv_rank_found != null) {
+      const ivColor = step.iv_rank_found < 30 ? 'var(--g)' : step.iv_rank_found > 50 ? 'var(--r)' : 'var(--a)';
+      html += `<div style="padding-left:22px;margin-top:6px;">
+        <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:${ivColor};">IV Rank: ${step.iv_rank_found}%</span>
+        — Estrategia: <strong style="color:var(--w)">${step.strategy || 'N/A'}</strong></div>`;
+    }
+    if (idx === 3 && (step.price_found || step.vix_level)) {
+      html += `<div style="padding-left:22px;margin-top:6px;display:flex;gap:16px;">`;
+      if (step.price_found) html += `<span>Precio ${ticker}: <strong style="color:var(--g)">$${step.price_found}</strong></span>`;
+      if (step.vix_level) {
+        const vc = step.vix_level > 25 ? 'var(--r)' : step.vix_level > 18 ? 'var(--a)' : 'var(--g)';
+        html += `<span>VIX: <strong style="color:${vc}">${step.vix_level}</strong></span>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  document.getElementById('analysis-body').innerHTML = html;
+
+  // ── Trade params didáctico ──
+  const s5 = data.step5;
+  if (v === 'GO' && s5 && s5.type) {
+    document.getElementById('trade-params-section').style.display = 'block';
+
+    const typeColor = s5.type === 'CALL' ? 'var(--g)' : 'var(--r)';
+    const typeIcon  = s5.type === 'CALL' ? '📈' : '📉';
+
+    const row = (label, value, color, explain) => `
+      <div class="tp-row">
+        <div class="tp-label">${label}</div>
+        <div class="tp-value" style="color:${color || 'var(--w)'}">${value || '—'}</div>
+        ${explain ? '<div class="tp-explain">' + explain + '</div>' : ''}
+      </div>`;
+
+    const sep = (title) => `<div class="tp-sep">${title}</div>`;
+
+    let tc = `<div class="tp-header" style="border-color:${typeColor}">
+        <span class="tp-type" style="color:${typeColor}">${typeIcon} ${s5.type}</span>
+        <span class="tp-strategy">${s5.strategy_name || '—'}</span>
+        ${s5.contracts_suggested ? '<span class="tp-contracts">' + s5.contracts_suggested + ' contrato' + (s5.contracts_suggested > 1 ? 's' : '') + '</span>' : ''}
+      </div>`;
+
+    tc += sep('🎯 Strike(s) — ¿En qué precio comprar/vender la opción?');
+    tc += row(
+      s5.type === 'CALL' ? 'Strike de COMPRA (Call que compras)' : 'Strike de COMPRA (Put que compras)',
+      s5.strike_entry ? '$' + s5.strike_entry : (s5.strike_guidance || '—'),
+      s5.type === 'CALL' ? 'var(--g)' : 'var(--r)',
+      s5.strike_entry_label || ''
+    );
+    if (s5.strike_exit) {
+      tc += row(
+        s5.type === 'CALL' ? 'Strike de VENTA (Call que vendes para reducir costo)' : 'Strike de VENTA (Put que vendes para reducir costo)',
+        '$' + s5.strike_exit,
+        'var(--tm)',
+        s5.strike_exit_label || 'Vendes esta opción más lejana para financiar parte del costo. Limita tu ganancia máxima pero reduce lo que pagas.'
+      );
+      if (s5.spread_cost_max) {
+        tc += row('Ganancia máxima del spread', '$' + s5.spread_cost_max + ' por contrato', 'var(--g)',
+          'Si el precio llega al strike de venta al vencimiento, esta es la ganancia máxima posible del spread.');
+      }
+    }
+
+    tc += sep('Δ Delta — Sensibilidad de la opción al precio');
+    tc += row('Delta objetivo', s5.delta_target || '—', 'var(--a)',
+      s5.delta_explain || 'El delta indica cuánto cambia el valor de la opción por cada $1 que se mueva el subyacente. Delta 0.50 = la opción sube ~$0.50 por cada $1 que suba la acción.');
+
+    tc += sep('📅 Vencimiento — ¿Cuándo expira la opción?');
+    tc += row(
+      'Días al vencimiento (DTE)',
+      (s5.dte_recommendation || '—') + ' días' + (s5.expiration_label ? ' — ' + s5.expiration_label : ''),
+      'var(--bl)',
+      s5.dte_explain || 'Con 30–45 días tienes tiempo suficiente para que el movimiento ocurra antes de que el paso del tiempo destruya demasiado el valor de tu opción.'
+    );
+
+    tc += sep('💵 Costo — ¿Cuánto pagas por abrir la posición?');
+    if (s5.prima_estimada) {
+      tc += row('Prima estimada por acción', '$' + s5.prima_estimada, 'var(--w)',
+        'Es el precio de mercado de la opción por cada acción cubierta.');
+    }
+    if (s5.costo_contrato) {
+      tc += row('Costo total 1 contrato (= 100 acciones)', '$' + s5.costo_contrato, 'var(--a)',
+        'Este es el dinero real que desembolsas. Un contrato cubre 100 acciones. Es también tu pérdida máxima absoluta si la opción expira sin valor.');
+    }
+
+    tc += sep('🛑 Stop Loss — ¿Cuándo salir si el trade va mal?');
+    tc += row('Cuándo cerrar por pérdida',
+      s5.stop_loss_precio_prima || '−50% de la prima pagada',
+      'var(--r)',
+      s5.stop_loss_explicacion || 'Si la prima cae a la mitad de lo que pagaste, cierra la posición inmediatamente. No esperes más. Protege el capital restante.'
+    );
+
+    tc += sep('🎯 Take Profit — ¿Cuándo tomar ganancias?');
+    tc += row('Take Profit 1 — cerrar la mitad',
+      s5.tp1_prima || '+80% de la prima',
+      'var(--g)',
+      s5.tp1_accion || 'Cuando la prima doble aproximadamente, cierra el 50% de tus contratos. Mueve el stop del resto a tu precio de compra original (sin pérdida).'
+    );
+    tc += row('Take Profit 2 — cerrar el resto',
+      s5.tp2_prima || '+150% de la prima',
+      'var(--g)',
+      s5.tp2_accion || 'Cuando la prima triplique aproximadamente, cierra el resto. Trade completado con ganancia total asegurada.'
+    );
+
+    if (s5.analysis) {
+      tc += `<div class="tp-note">📌 ${s5.analysis}</div>`;
+    }
+
+    document.getElementById('trade-card').innerHTML = tc;
+  } else {
+    document.getElementById('trade-params-section').style.display = 'none';
+  }
+
+  // ── Alerts ──
+  const alerts = data.alerts || [];
+  document.getElementById('alerts-body').innerHTML = alerts.length > 0
+    ? alerts.map(a => `<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;"><span style="color:var(--a);flex-shrink:0;">▶</span><span>${a}</span></div>`).join('')
+    : '<span style="color:var(--td)">Sin alertas adicionales.</span>';
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--w)">$1</strong>')
+    .replace(/PASS/g, '<span class="tag tg">PASS</span>')
+    .replace(/FAIL/g, '<span class="tag tr">FAIL</span>')
+    .replace(/\bGO\b/g, '<span class="tag tg">GO</span>')
+    .replace(/NO.GO/g, '<span class="tag tr">NO-GO</span>')
+    .replace(/WAIT/g, '<span class="tag ta">WAIT</span>')
+    .replace(/\n/g, '<br>');
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
